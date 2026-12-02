@@ -1,0 +1,132 @@
+# `.lightly Haiku` Source-Available Licence
+
+**Licence version:** 1.0  
+**Copyright:** Copyright (c) `.lightly` and the respective contributors.  
+**Effective date:** To be specified by the project owner.
+
+## 1. Definitions
+
+For the purposes of this licence:
+
+- **Project** means `.lightly Haiku`, including its source code, documentation, firmware, architectural specifications, tools and associated materials explicitly distributed under this licence.
+- **Licensor** means the copyright holder or other party authorised to grant rights under this licence.
+- **User** means any individual or organisation accessing or using the Project.
+- **Contribution** means a modification, addition or other work submitted to the Project.
+- **Commercial Use** means use intended primarily for commercial advantage, monetary compensation or commercial exploitation, including incorporation into commercial products and paid services.
+- **Non-Commercial Use** means use that is not Commercial Use.
+
+## 2. Grant of non-commercial rights
+
+Subject to the conditions of this licence, the Licensor grants the User a worldwide, non-exclusive, royalty-free, revocable only as permitted by applicable law, non-transferable licence to:
+
+1. Access and inspect the Project source code.
+2. Study and understand its architecture and implementation.
+3. Compile and execute the Project for Non-Commercial Use.
+4. Modify the Project for Non-Commercial Use.
+5. Create derivative works for Non-Commercial Use.
+6. Redistribute original or modified copies for Non-Commercial Use.
+7. Use the Project for personal experimentation, education and non-commercial research.
+
+This permission does not grant ownership of the Project or its intellectual property.
+
+## 3. Conditions of redistribution
+
+When redistributing the Project or a derivative work, the User must:
+
+1. Retain all original copyright notices.
+2. Include a copy of this licence.
+3. Provide appropriate attribution to `.lightly Haiku`.
+4. Identify substantial modifications made to the Project.
+5. Preserve applicable third-party copyright and licence notices.
+6. Ensure that the redistribution is Non-Commercial.
+
+Redistribution of modified versions does not remove the restrictions of this licence from the original Project materials.
+
+## 4. Commercial Use restrictions
+
+Unless the Licensor has granted separate written permission, the User must not:
+
+1. Sell the Project or a derivative work.
+2. Incorporate the Project into a commercial product.
+3. Use the Project as part of a paid service or commercial offering.
+4. Distribute the Project for commercial advantage.
+5. Manufacture or commercially distribute products incorporating the Project.
+6. Grant commercial rights to another party over the Project.
+7. Sublicense the Project for Commercial Use.
+
+Commercial permission must be obtained through a separate written commercial licensing agreement.
+
+## 5. Contributions
+
+Contributions are governed by the project's `CONTRIBUTING.md` and any applicable Contributor Licence Agreement.
+
+Submission of a contribution does not automatically transfer ownership of that contribution to the Licensor.
+
+The Licensor may distribute accepted contributions under this licence and other licences permitted by the applicable Contributor Licence Agreement.
+
+## 6. Trademarks
+
+This licence does not grant permission to use `.lightly`, `.lightly Haiku`, associated logos, product names or other trademarks for commercial purposes.
+
+Descriptive references to the Project are permitted provided they do not imply endorsement, sponsorship or official affiliation.
+
+## 7. Third-party materials
+
+This licence applies only to materials for which the Licensor has the necessary rights to grant these permissions.
+
+Third-party components, dependencies, libraries, firmware and other materials remain subject to their respective licences.
+
+Where a third-party licence conflicts with this licence, the applicable third-party licence governs that component.
+
+Users are responsible for complying with applicable third-party licence terms.
+
+## 8. No warranty
+
+The Project is provided "AS IS", without warranties or conditions of any kind, to the maximum extent permitted by applicable law.
+
+The Licensor does not guarantee:
+
+- Correctness.
+- Security.
+- Compatibility.
+- Availability.
+- Performance.
+- Fitness for a particular purpose.
+- Suitability for manufacturing or deployment.
+
+The User assumes responsibility for evaluating and using the Project.
+
+## 9. Limitation of liability
+
+To the maximum extent permitted by applicable law, the Licensor shall not be liable for indirect, incidental, special or consequential loss arising from the use of, inability to use, modification of or distribution of the Project.
+
+Nothing in this licence excludes liability that cannot legally be excluded.
+
+## 10. Termination
+
+Rights granted under this licence terminate automatically if the User materially breaches its conditions.
+
+Where permitted by applicable law, rights may be reinstated if the breach is corrected within a reasonable period after discovery.
+
+Termination does not affect valid licences previously granted to parties who have complied with their terms.
+
+## 11. Commercial licensing
+
+The Licensor reserves the right to offer separate commercial licences, including licences permitting:
+
+- Commercial integration.
+- Manufacturing.
+- Distribution.
+- Proprietary modifications.
+- Commercial firmware implementations.
+- Commercial derivative products.
+
+Commercial agreements may contain individual fees, royalties, restrictions and technical conditions.
+
+## 12. General provisions
+
+If any provision of this licence is held unenforceable, the remaining provisions shall remain effective to the extent permitted by applicable law.
+
+This licence does not remove rights that users have under mandatory applicable law.
+
+**End of licence.**
