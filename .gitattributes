@@ -1,5 +1,3 @@
-ISA/examples/* linguist-vendored
-
 # HA64 / Haiku assembly source
 *.hai   text eol=lf linguist-language=Assembly
 *.haiku text eol=lf linguist-language=Assembly
@@ -14,3 +12,5 @@ ISA/examples/* linguist-vendored
 *.bin   binary
 *.rom   binary
 *.flash binary
+
+*.o binary
