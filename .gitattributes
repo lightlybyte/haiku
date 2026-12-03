@@ -1,1 +1,16 @@
 ISA/examples/* linguist-vendored
+
+# HA64 / Haiku assembly source
+*.hai   text eol=lf linguist-language=Assembly
+*.haiku text eol=lf linguist-language=Assembly
+
+# HA64 architecture specifications
+*.isa   text eol=lf
+*.ha64  text eol=lf
+
+# Firmware and linker configuration
+*.ld    text eol=lf
+*.map   text eol=lf
+*.bin   binary
+*.rom   binary
+*.flash binary

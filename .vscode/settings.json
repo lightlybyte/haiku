@@ -1,3 +1,9 @@
 {
-    "cmake.sourceDirectory": "C:/haiku/HA64-AS"
+    "cmake.sourceDirectory": "C:/haiku/HA64-AS",
+
+    "files.associations": {
+        "*.hai": "asm",
+        "*.haiku": "asm"
+    },
+    "files.eol": "\n"
 }
