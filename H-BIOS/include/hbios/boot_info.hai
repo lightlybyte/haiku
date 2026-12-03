@@ -1,0 +1,43 @@
+
+; ============================================================
+; H-BIOS -> HA64 kernel boot information
+;
+; Header:
+;   +0   uint64 magic
+;   +8   uint32 version
+;   +12  uint32 structure_size
+;   +16  uint64 kernel_entry
+;   +24  uint64 kernel_load_address
+;   +32  uint64 kernel_memory_size
+;   +40  uint32 memory_region_count
+;   +44  uint32 device_count
+;   +48  MemoryRegion[32]
+;   +816 DeviceDescriptor[32]
+;   +2864 char boot_arguments[128]
+;
+; MemoryRegion size: 24 bytes
+; DeviceDescriptor size: 64 bytes
+; Total: 2992 bytes
+; ============================================================
+
+.section .rodata
+
+.equ HB_BI_MAGIC,              0
+.equ HB_BI_VERSION,            8
+.equ HB_BI_SIZE,               12
+
+.equ HB_BI_KERNEL_ENTRY,       16
+.equ HB_BI_KERNEL_LOAD,        24
+.equ HB_BI_KERNEL_SIZE,        32
+
+.equ HB_BI_MEMORY_COUNT,       40
+.equ HB_BI_DEVICE_COUNT,       44
+
+.equ HB_BI_MEMORY_MAP,         48
+.equ HB_BI_DEVICE_MAP,         816
+.equ HB_BI_ARGUMENTS,          2864
+
+.equ HB_BI_MEMORY_ENTRY_SIZE,  24
+.equ HB_BI_DEVICE_ENTRY_SIZE,  64
+
+.equ HB_BI_TOTAL_SIZE,         2992

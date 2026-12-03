@@ -1,0 +1,30 @@
+
+; ============================================================
+; HA64 physical memory map entry
+;
+; struct MemoryRegion:
+;   +0  uint64 base
+;   +8  uint64 length
+;   +16 uint32 type
+;   +20 uint32 attributes
+;   Size: 24 bytes
+; ============================================================
+
+.section .rodata
+
+.equ HB_MEM_BASE,              0
+.equ HB_MEM_LENGTH,            8
+.equ HB_MEM_TYPE,              16
+.equ HB_MEM_ATTRIBUTES,        20
+.equ HB_MEM_ENTRY_SIZE,        24
+
+.equ HB_MEM_USABLE,            1
+.equ HB_MEM_RESERVED,          2
+.equ HB_MEM_MMIO,              3
+.equ HB_MEM_FIRMWARE,          4
+.equ HB_MEM_PERSISTENT,        5
+
+.equ HB_MEM_ATTR_READ,         1
+.equ HB_MEM_ATTR_WRITE,        2
+.equ HB_MEM_ATTR_EXECUTE,      4
+.equ HB_MEM_ATTR_CACHEABLE,    8

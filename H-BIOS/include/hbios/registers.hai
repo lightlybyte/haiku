@@ -1,0 +1,57 @@
+
+; ============================================================
+; HA64 architectural register assignments for H-BIOS
+; ============================================================
+
+.section .rodata
+
+; Integer registers
+.equ HB_ZERO, X0
+.equ HB_RA,   X1
+.equ HB_SP,   X2
+.equ HB_TP,   X3
+.equ HB_GP,   X4
+
+.equ HB_T0,   X5
+.equ HB_T1,   X6
+.equ HB_T2,   X7
+
+.equ HB_FP,   X8
+.equ HB_S1,   X9
+
+.equ HB_A0,   X10
+.equ HB_A1,   X11
+.equ HB_A2,   X12
+.equ HB_A3,   X13
+.equ HB_A4,   X14
+.equ HB_A5,   X15
+.equ HB_A6,   X16
+.equ HB_A7,   X17
+
+.equ HB_S2,   X18
+.equ HB_S3,   X19
+.equ HB_S4,   X20
+.equ HB_S5,   X21
+.equ HB_S6,   X22
+.equ HB_S7,   X23
+.equ HB_S8,   X24
+.equ HB_S9,   X25
+.equ HB_S10,  X26
+.equ HB_S11,  X27
+
+.equ HB_T3,   X28
+.equ HB_T4,   X29
+.equ HB_T5,   X30
+.equ HB_T6,   X31
+
+; Firmware calling convention:
+;
+; X10-X17: arguments and return values
+; X1:      return address
+; X2:      stack pointer
+; X5-X7:   caller-saved temporaries
+; X28-X31: caller-saved temporaries
+; X8-X9:   callee-saved
+; X18-X27: callee-saved
+;
+; H-BIOS uses no floating-point or vector registers during early boot.

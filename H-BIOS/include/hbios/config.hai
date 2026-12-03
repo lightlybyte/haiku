@@ -1,0 +1,85 @@
+
+; ============================================================
+; H-BIOS platform configuration
+; HA64 firmware configuration
+; ============================================================
+
+.section .rodata
+
+; Firmware version
+.equ HB_VERSION_MAJOR,       1
+.equ HB_VERSION_MINOR,       0
+.equ HB_VERSION_PATCH,       0
+
+; Platform configuration.
+;
+; These addresses MUST be set to the actual HA64 board memory map.
+; Zero means that the platform has not yet supplied that device.
+
+.equ HB_FLASH_BASE,           0
+.equ HB_FLASH_SIZE,           0
+
+.equ HB_RAM_BASE,             0
+.equ HB_RAM_SIZE,             0
+
+.equ HB_UART_BASE,            0
+.equ HB_UART_SIZE,            0
+
+.equ HB_TIMER_BASE,           0
+.equ HB_TIMER_SIZE,           0
+
+.equ HB_INTC_BASE,            0
+.equ HB_INTC_SIZE,            0
+
+.equ HB_STORAGE_BASE,         0
+.equ HB_STORAGE_SIZE,         0
+
+; Device register offsets.
+; These offsets are part of the board-specific hardware contract.
+
+.equ HB_UART_DATA,            0
+.equ HB_UART_STATUS,          8
+.equ HB_UART_CONTROL,         16
+
+.equ HB_UART_TX_READY,        1
+.equ HB_UART_RX_READY,        2
+
+; Memory alignment
+.equ HB_INSTRUCTION_ALIGN,    4
+.equ HB_STACK_ALIGN,          16
+.equ HB_PAGE_SIZE,            4096
+
+; Boot configuration
+.equ HB_BOOTINFO_VERSION,     1
+.equ HB_BOOTINFO_MAGIC_LOW,   0x49344248
+.equ HB_BOOTINFO_MAGIC_HIGH,  0x314F464E
+
+.equ HB_IMAGE_VERSION,        1
+.equ HB_IMAGE_HEADER_SIZE,    56
+
+; Image magic: "HA64IMG\0"
+.equ HB_IMAGE_MAGIC_0,        0x48
+.equ HB_IMAGE_MAGIC_1,        0x41
+.equ HB_IMAGE_MAGIC_2,        0x36
+.equ HB_IMAGE_MAGIC_3,        0x34
+.equ HB_IMAGE_MAGIC_4,        0x49
+.equ HB_IMAGE_MAGIC_5,        0x4D
+.equ HB_IMAGE_MAGIC_6,        0x47
+.equ HB_IMAGE_MAGIC_7,        0x00
+
+; Limits
+.equ HB_MAX_MEMORY_REGIONS,   32
+.equ HB_MAX_DEVICES,          32
+.equ HB_MAX_BOOT_ARGS,        128
+
+; Firmware return codes
+.equ HB_OK,                   0
+.equ HB_ERROR,                1
+.equ HB_ERR_PLATFORM,         2
+.equ HB_ERR_MEMORY,           3
+.equ HB_ERR_IMAGE,            4
+.equ HB_ERR_CRC,              5
+.equ HB_ERR_DEVICE,           6
+.equ HB_ERR_INTERRUPT,        7
+.equ HB_ERR_BOOTINFO,         8
+.equ HB_ERR_TRANSFER,         9

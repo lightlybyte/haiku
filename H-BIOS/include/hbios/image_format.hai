@@ -1,0 +1,22 @@
+
+; ============================================================
+; HA64 boot image format v1
+; All fields are little-endian.
+; ============================================================
+
+.section .rodata
+
+.equ HB_IMG_MAGIC,             0
+.equ HB_IMG_VERSION,           8
+.equ HB_IMG_HEADER_SIZE,       10
+.equ HB_IMG_FLAGS,             12
+.equ HB_IMG_LOAD_ADDRESS,      16
+.equ HB_IMG_ENTRY_OFFSET,      24
+.equ HB_IMG_FILE_SIZE,         32
+.equ HB_IMG_MEMORY_SIZE,       40
+.equ HB_IMG_CRC32,             48
+.equ HB_IMG_RESERVED,          52
+
+.equ HB_IMG_HEADER_BYTES,      56
+
+.equ HB_IMG_FLAG_NONE,         0
