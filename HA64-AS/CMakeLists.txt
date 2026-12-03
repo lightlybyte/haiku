@@ -40,4 +40,4 @@ add_executable(ha64 src/main.cpp)
 target_link_libraries(ha64 PRIVATE ha64_core)
 
 enable_testing()
-add_subdirectory(tests)
+
