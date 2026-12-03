@@ -21,3 +21,13 @@
 *.bin binary
 *.o binary
 *.exe binary
+
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.py text eol=lf
+*.hai text eol=lf linguist-language=Assembly
+*.hld text eol=lf
+*.hao binary
+*.hae binary
+*.bin binary
+*.exe binary

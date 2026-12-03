@@ -1,0 +1,6 @@
+
+# HA64 linker script
+# Addresses are byte addresses.
+
+BASE = 0x10000000
+ENTRY = _start
