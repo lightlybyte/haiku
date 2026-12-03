@@ -1,0 +1,107 @@
+
+; ============================================================
+; H-BIOS serial console
+; ============================================================
+
+.section .text
+
+.global hb_console_init
+.global hb_console_putc
+.global hb_console_puts
+.global hb_console_hex
+
+hb_console_init:
+    ; No UART address means no serial device is configured.
+    ADDI X10, X0, HB_UART_BASE
+    BEQ X10, X0, hb_console_unavailable
+
+    ; Board-specific UART initialisation belongs here.
+    ; The register programming sequence depends on the UART IP.
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_console_unavailable:
+    ADDI X10, X0, HB_OK
+    RET
+
+
+; Input:
+;   X10 = character
+;
+; Output:
+;   X10 = status
+hb_console_putc:
+    ADDI X11, X0, HB_UART_BASE
+    BEQ X11, X0, hb_console_unavailable
+
+    ADDI X12, X0, HB_UART_STATUS
+    ADD X12, X11, X12
+
+hb_console_putc_wait:
+    LD32 X13, [X12 + 0]
+    ANDI X13, X13, HB_UART_TX_READY
+    BEQ X13, X0, hb_console_putc_wait
+
+    ADDI X12, X0, HB_UART_DATA
+    ADD X12, X11, X12
+    ST8 X10, [X12 + 0]
+
+    ADDI X10, X0, HB_OK
+    RET
+
+
+; Input:
+;   X10 = pointer to zero-terminated string
+hb_console_puts:
+    ADDI X11, X10, 0
+
+hb_console_puts_loop:
+    LD8 X12, [X11 + 0]
+    BEQ X12, X0, hb_console_puts_done
+
+    ADDI X10, X12, 0
+    CALL hb_console_putc
+
+    ADDI X11, X11, 1
+    JMP hb_console_puts_loop
+
+hb_console_puts_done:
+    ADDI X10, X0, HB_OK
+    RET
+
+
+; Input:
+;   X10 = value
+; Prints a 64-bit value as hexadecimal.
+hb_console_hex:
+    ; Full hexadecimal formatting is intentionally separated
+    ; from the early serial initialisation path.
+    ; Preserve the input value and emit 16 nibbles.
+
+    ADDI X11, X10, 0
+    ADDI X12, X0, 16
+
+hb_console_hex_loop:
+    ADDI X13, X0, 60
+    SHR X14, X11, X13
+    ANDI X14, X14, 15
+
+    ADDI X15, X0, 10
+    BLTU X14, X15, hb_console_hex_digit
+
+    ADDI X14, X14, 7
+
+hb_console_hex_digit:
+    ADDI X14, X14, 48
+    ADDI X10, X14, 0
+    CALL hb_console_putc
+
+    ADDI X13, X0, 4
+    SHL X11, X11, X13
+
+    ADDI X12, X12, -1
+    BNE X12, X0, hb_console_hex_loop
+
+    ADDI X10, X0, HB_OK
+    RET

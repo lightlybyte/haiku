@@ -1,0 +1,87 @@
+
+; ============================================================
+; H-BIOS startup
+; HA64 reset entry
+; ============================================================
+
+.section .text.startup
+
+.global _start
+.global hb_start
+
+_start:
+    ; Interrupts must remain disabled until the interrupt
+    ; controller and exception vectors are configured.
+    ;
+    ; The processor reset contract must provide:
+    ;   - machine privilege
+    ;   - interrupts disabled
+    ;   - a valid reset PC
+    ;
+    ; The linker supplies the initial stack address.
+
+    LD64 X2, [X0 + __hb_stack_top]
+
+    ; Clear global pointer.
+    ADDI X4, X0, 0
+
+    ; Establish a firmware execution context.
+    ADDI X3, X0, 0
+
+    CALL hb_start
+
+    ; A successful kernel transfer must not return.
+    ; If it does, halt.
+
+hb_start_halt:
+    WFI
+    JMP hb_start_halt
+
+
+hb_start:
+    ; Initialise serial output first so failures can be reported.
+    CALL hb_console_init
+
+    ; Identify and validate the platform.
+    CALL hb_platform_validate
+    BNE X10, X0, hb_start_platform_error
+
+    ; Establish the physical memory map.
+    CALL hb_memory_init
+    BNE X10, X0, hb_start_memory_error
+
+    ; Initialise interrupt controller and timer.
+    CALL hb_interrupt_init
+    BNE X10, X0, hb_start_interrupt_error
+
+    ; Discover and initialise devices.
+    CALL hb_devices_init
+    BNE X10, X0, hb_start_device_error
+
+    ; Load and validate the boot image.
+    CALL hb_boot
+    BNE X10, X0, hb_start_boot_error
+
+    ; hb_boot transfers control to the kernel.
+    ; Reaching this instruction means transfer failed.
+    ADDI X10, X0, HB_ERR_TRANSFER
+    JMP hb_panic
+
+hb_start_platform_error:
+    ADDI X10, X0, HB_ERR_PLATFORM
+    JMP hb_panic
+
+hb_start_memory_error:
+    ADDI X10, X0, HB_ERR_MEMORY
+    JMP hb_panic
+
+hb_start_interrupt_error:
+    ADDI X10, X0, HB_ERR_INTERRUPT
+    JMP hb_panic
+
+hb_start_device_error:
+    ADDI X10, X0, HB_ERR_DEVICE
+    JMP hb_panic
+
+hb_start_boot_error:
+    JMP hb_panic

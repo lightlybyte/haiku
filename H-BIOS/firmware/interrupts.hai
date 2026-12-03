@@ -1,0 +1,55 @@
+
+; ============================================================
+; H-BIOS interrupt and exception setup
+; ============================================================
+
+.section .text
+
+.global hb_interrupt_init
+.global hb_exception_handler
+.global hb_interrupt_handler
+.global hb_interrupt_disable
+.global hb_interrupt_enable
+
+hb_interrupt_init:
+    CALL hb_interrupt_disable
+
+    ; The interrupt controller must exist before interrupts
+    ; can be enabled. Device-specific configuration belongs
+    ; in the HA64 platform backend.
+
+    ADDI X10, X0, HB_INTC_BASE
+    BEQ X10, X0, hb_interrupt_not_configured
+
+    ; Configure exception vector base.
+    ; The exact CSR name, number and write semantics must be
+    ; frozen in the HA64 privileged architecture specification.
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_interrupt_not_configured:
+    ADDI X10, X0, HB_ERR_INTERRUPT
+    RET
+
+
+hb_interrupt_disable:
+    ; Interrupt masking is a privileged architectural operation.
+    ; This routine must be connected to the final HA64 CSR ABI.
+    RET
+
+
+hb_interrupt_enable:
+    ; Only call after all handlers and controller state are valid.
+    RET
+
+
+hb_exception_handler:
+    ADDI X10, X0, HB_ERR_INTERRUPT
+    JMP hb_panic
+
+
+hb_interrupt_handler:
+    ; Interrupt dispatch is platform-specific.
+    ; Acknowledge the source before returning from the trap.
+    MRET

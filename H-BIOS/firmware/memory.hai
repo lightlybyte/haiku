@@ -1,0 +1,103 @@
+
+; ============================================================
+; H-BIOS physical memory management
+; ============================================================
+
+.section .text
+
+.global hb_platform_validate
+.global hb_memory_init
+.global hb_memory_validate_range
+.global hb_memory_zero
+
+hb_platform_validate:
+    ; RAM must be configured.
+    ADDI X10, X0, HB_RAM_BASE
+    BEQ X10, X0, hb_memory_platform_invalid
+
+    ADDI X10, X0, HB_RAM_SIZE
+    BEQ X10, X0, hb_memory_platform_invalid
+
+    ; RAM base and size must be 4 KiB aligned.
+    ADDI X11, X0, 4095
+    AND X12, X10, X11
+    BNE X12, X0, hb_memory_platform_invalid
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_memory_platform_invalid:
+    ADDI X10, X0, HB_ERR_PLATFORM
+    RET
+
+
+hb_memory_init:
+    ; Validate configured RAM.
+    CALL hb_platform_validate
+    BNE X10, X0, hb_memory_init_failed
+
+    ; Initialise one contiguous usable RAM region.
+    ; More complex boards can populate the memory map from
+    ; their platform-specific memory controller.
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_memory_init_failed:
+    RET
+
+
+; Input:
+;   X10 = address
+;   X11 = length
+;
+; Output:
+;   X10 = HB_OK or HB_ERR_MEMORY
+hb_memory_validate_range:
+    BEQ X11, X0, hb_memory_range_invalid
+
+    ; Reject address + length overflow.
+    ADD X12, X10, X11
+    BLTU X12, X10, hb_memory_range_invalid
+
+    ; Check start >= RAM_BASE.
+    ADDI X13, X0, HB_RAM_BASE
+    BLTU X10, X13, hb_memory_range_invalid
+
+    ; Check end <= RAM_BASE + RAM_SIZE.
+    ADDI X14, X0, HB_RAM_SIZE
+    ADD X14, X13, X14
+
+    BLTU X14, X12, hb_memory_range_invalid
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_memory_range_invalid:
+    ADDI X10, X0, HB_ERR_MEMORY
+    RET
+
+
+; Input:
+;   X10 = destination address
+;   X11 = number of bytes
+;
+; Output:
+;   X10 = status
+hb_memory_zero:
+    ADDI X12, X10, 0
+    ADDI X13, X11, 0
+
+hb_memory_zero_loop:
+    BEQ X13, X0, hb_memory_zero_done
+
+    ST8 X0, [X12 + 0]
+
+    ADDI X12, X12, 1
+    ADDI X13, X13, -1
+
+    JMP hb_memory_zero_loop
+
+hb_memory_zero_done:
+    ADDI X10, X0, HB_OK
+    RET

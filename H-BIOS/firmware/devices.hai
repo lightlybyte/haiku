@@ -1,0 +1,66 @@
+
+; ============================================================
+; H-BIOS device discovery and initialisation
+; ============================================================
+
+.section .text
+
+.global hb_devices_init
+.global hb_uart_probe
+.global hb_timer_probe
+.global hb_intc_probe
+
+hb_devices_init:
+    CALL hb_uart_probe
+    BNE X10, X0, hb_devices_failed
+
+    CALL hb_timer_probe
+    BNE X10, X0, hb_devices_failed
+
+    CALL hb_intc_probe
+    BNE X10, X0, hb_devices_failed
+
+    ADDI X10, X0, HB_OK
+    RET
+
+hb_devices_failed:
+    ADDI X10, X0, HB_ERR_DEVICE
+    RET
+
+
+hb_uart_probe:
+    ADDI X10, X0, HB_UART_BASE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_UART_SIZE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_OK
+    RET
+
+
+hb_timer_probe:
+    ADDI X10, X0, HB_TIMER_BASE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_TIMER_SIZE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_OK
+    RET
+
+
+hb_intc_probe:
+    ADDI X10, X0, HB_INTC_BASE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_INTC_SIZE
+    BEQ X10, X0, hb_device_not_configured
+
+    ADDI X10, X0, HB_OK
+    RET
+
+
+hb_device_not_configured:
+    ADDI X10, X0, HB_ERR_DEVICE
+    RET

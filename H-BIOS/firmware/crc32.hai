@@ -1,0 +1,64 @@
+
+; ============================================================
+; CRC-32 implementation
+; Polynomial: 0xEDB88320
+; Initial value: 0xFFFFFFFF
+; Final XOR: 0xFFFFFFFF
+; ============================================================
+
+.section .text
+
+.global hb_crc32
+
+; Input:
+;   X10 = data pointer
+;   X11 = byte length
+;
+; Output:
+;   X10 = CRC-32
+
+hb_crc32:
+    ADDI X12, X0, -1
+
+hb_crc32_byte_loop:
+    BEQ X11, X0, hb_crc32_finish
+
+    LD8 X13, [X10 + 0]
+    XOR X12, X12, X13
+
+    ADDI X14, X0, 8
+
+hb_crc32_bit_loop:
+    ANDI X15, X12, 1
+
+    ADDI X16, X0, 1
+    SHR X12, X12, X16
+
+    BEQ X15, X0, hb_crc32_no_poly
+
+    ; Polynomial is loaded from a literal pool because it does
+    ; not fit in a signed 12-bit immediate.
+
+    LD32 X17, [X0 + hb_crc32_polynomial]
+    XOR X12, X12, X17
+
+hb_crc32_no_poly:
+    ADDI X14, X14, -1
+    BNE X14, X0, hb_crc32_bit_loop
+
+    ADDI X10, X10, 1
+    ADDI X11, X11, -1
+
+    JMP hb_crc32_byte_loop
+
+hb_crc32_finish:
+    ADDI X10, X12, 0
+    XORI X10, X10, -1
+    RET
+
+
+.section .rodata
+.align 4
+
+hb_crc32_polynomial:
+    .word 0xEDB88320

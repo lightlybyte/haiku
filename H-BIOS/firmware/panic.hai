@@ -1,0 +1,46 @@
+
+; ============================================================
+; H-BIOS fatal error handling
+; ============================================================
+
+.section .text
+
+.global hb_panic
+
+hb_panic:
+    ; X10 contains the error code.
+
+    ADDI X18, X10, 0
+
+    ; Disable interrupts before entering the fatal loop.
+    CALL hb_interrupt_disable
+
+    ; Print a diagnostic if the console is available.
+    LD64 X10, [X0 + hb_panic_message]
+    CALL hb_console_puts
+
+    ADDI X10, X18, 0
+    CALL hb_console_hex
+
+    LD64 X10, [X0 + hb_newline]
+    CALL hb_console_puts
+
+hb_panic_halt:
+    WFI
+    JMP hb_panic_halt
+
+
+.section .rodata
+.align 4
+
+hb_panic_message:
+    .dword hb_panic_text
+
+hb_newline:
+    .dword hb_newline_text
+
+hb_panic_text:
+    .byte 72, 45, 66, 73, 79, 83, 32, 70, 65, 84, 65, 76, 32, 69, 82, 82, 79, 82, 58, 32, 0
+
+hb_newline_text:
+    .byte 13, 10, 0
