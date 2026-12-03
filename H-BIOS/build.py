@@ -23,132 +23,98 @@ SOURCES = [
 
 
 def fail(message: str) -> None:
-    print(f"H-BIOS build error: {message}", file=sys.stderr)
+    print(f"[H-BIOS ERROR] {message}", file=sys.stderr)
     raise SystemExit(1)
+
+
+def find_tool(name: str) -> str:
+    result = shutil.which(name)
+    if result is None:
+        fail(f"Required tool not found: {name}")
+    return result # type: ignore
+
+
+def run(command: list[str], description: str) -> None:
+    print(f"[H-BIOS] {description}")
+
+    result = subprocess.run(command, check=False)
+
+    if result.returncode != 0:
+        fail(f"{description} failed with exit code {result.returncode}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Build native HA64 H-BIOS firmware"
+        description="Native HA64 H-BIOS firmware builder"
     )
 
-    parser.add_argument(
-        "--assembler",
-        default="ha64-as",
-        help="HA64-AS executable",
-    )
-
-    parser.add_argument(
-        "--source",
-        type=Path,
-        default=ROOT / "firmware",
-    )
-
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=ROOT / "build",
-    )
-
-    parser.add_argument(
-        "--linker",
-        type=Path,
-        default=ROOT / "linker" / "hbios.ld",
-    )
+    parser.add_argument("--assembler", default="ha64-as")
+    parser.add_argument("--linker", default="ha64-ld")
+    parser.add_argument("--objcopy", default="ha64-objcopy")
+    parser.add_argument("--output", type=Path, default=ROOT / "build")
 
     args = parser.parse_args()
 
-    assembler = shutil.which(args.assembler)
+    assembler = find_tool(args.assembler)
+    linker = find_tool(args.linker)
+    objcopy = find_tool(args.objcopy)
 
-    if assembler is None:
-        fail(
-            f"assembler '{args.assembler}' was not found. "
-            "Add HA64-AS to PATH or provide --assembler."
-        )
+    firmware_dir = ROOT / "firmware"
+    linker_script = ROOT / "linker" / "hbios.ld"
 
-    if not args.linker.is_file():
-        fail(f"linker script not found: {args.linker}")
+    if not linker_script.is_file():
+        fail("Missing linker script: linker/hbios.ld")
 
-    args.output.mkdir(parents=True, exist_ok=True)
+    for source in SOURCES:
+        if not (firmware_dir / source).is_file():
+            fail(f"Missing firmware source: {source}")
 
-    missing = []
-
-    for name in SOURCES:
-        source = args.source / name
-
-        if not source.is_file():
-            missing.append(str(source))
-
-    if missing:
-        fail("missing source files:\n" + "\n".join(missing))
+    object_dir = args.output / "objects"
+    object_dir.mkdir(parents=True, exist_ok=True)
 
     objects = []
 
-    for name in SOURCES:
-        source = args.source / name
-        output = args.output / (source.stem + ".o")
+    for source_name in SOURCES:
+        source = firmware_dir / source_name
+        output = object_dir / f"{source.stem}.o"
 
-        command = [
-            assembler,
-            "-c",
-            str(source),
-            "-o",
-            str(output),
-        ]
+        run(
+            [
+                assembler,
+                "-c",
+                str(source),
+                "-o",
+                str(output),
+            ],
+            f"Assembling {source_name}",
+        )
 
-        print("[AS]", source.name)
-
-        result = subprocess.run(command, check=False)
-
-        if result.returncode != 0:
-            fail(f"assembler failed on {source.name}")
-
-        if not output.exists():
-            fail(f"assembler did not create {output}")
+        if not output.is_file():
+            fail(f"Assembler did not produce {output}")
 
         objects.append(output)
-
-    linker = shutil.which("ha64-ld")
-
-    if linker is None:
-        fail(
-            "ha64-ld was not found. "
-            "The firmware objects were assembled, but cannot be linked."
-        )
 
     elf_output = args.output / "hbios.elf"
     binary_output = args.output / "hbios.bin"
 
-    link_command = [
-        linker,
-        "-T",
-        str(args.linker),
-        "-o",
-        str(elf_output),
-        *map(str, objects),
-    ]
+    args.output.mkdir(parents=True, exist_ok=True)
 
-    print("[LD] Linking H-BIOS")
+    run(
+        [
+            linker,
+            "-T",
+            str(linker_script),
+            "-o",
+            str(elf_output),
+            *map(str, objects),
+        ],
+        "Linking firmware",
+    )
 
-    result = subprocess.run(link_command, check=False)
+    if not elf_output.is_file():
+        fail("Linker did not produce the ELF image")
 
-    if result.returncode != 0:
-        fail("HA64 linker failed")
-
-    if not elf_output.exists():
-        fail("linker did not create hbios.elf")
-
-    objcopy = shutil.which("ha64-objcopy")
-
-    if objcopy is None:
-        fail(
-            "ha64-objcopy was not found. "
-            "The ELF exists, but the FLASH binary cannot be generated."
-        )
-
-    print("[BIN] Generating FLASH image")
-
-    result = subprocess.run(
+    run(
         [
             objcopy,
             "-O",
@@ -156,19 +122,16 @@ def main() -> int:
             str(elf_output),
             str(binary_output),
         ],
-        check=False,
+        "Generating FLASH binary",
     )
 
-    if result.returncode != 0:
-        fail("binary conversion failed")
-
-    if not binary_output.exists():
-        fail("objcopy did not create hbios.bin")
+    if not binary_output.is_file():
+        fail("Binary conversion did not produce hbios.bin")
 
     print()
-    print("H-BIOS build completed.")
-    print(f"ELF:   {elf_output}")
-    print(f"FLASH: {binary_output}")
+    print("[H-BIOS] Build completed")
+    print(f"[H-BIOS] ELF:   {elf_output}")
+    print(f"[H-BIOS] FLASH: {binary_output}")
 
     return 0
 
