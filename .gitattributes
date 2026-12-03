@@ -14,3 +14,10 @@
 *.flash binary
 
 *.o binary
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.py text eol=lf
+*.hai text eol=lf linguist-language=Assembly
+*.bin binary
+*.o binary
+*.exe binary
