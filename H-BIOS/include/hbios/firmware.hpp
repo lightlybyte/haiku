@@ -1,42 +1,76 @@
-
 #pragma once
 
+#include "hbios/boot_image.hpp"
+#include "hbios/platform.hpp"
+#include "hbios/types.hpp"
+
 #include <cstdint>
-#include <string>
+#include <span>
 
 namespace hbios
 {
 
-    enum class BootStatus
+    enum class BootError
     {
-        Success,
-        InvalidFirmware,
-        MemoryFailure,
-        DeviceFailure,
-        BootDeviceMissing,
-        BootImageInvalid
+        None,
+        InvalidImage,
+        InvalidMemoryMap,
+        TooManyMemoryRegions,
+        TooManyDevices,
+        KernelOutsideUsableRam,
+        BootInfoOutsideUsableRam,
+        KernelOverlapsBootInfo,
+        MemoryWriteFailed,
+        MemoryZeroFailed,
+        BootInfoWriteFailed,
+        KernelTransferFailed
     };
 
-    struct FirmwareInfo
+    struct BootResult
     {
-        std::string version = "1.0.0";
-        std::string architecture = "HA64";
-        std::uint64_t memory_size = 0;
+        BootError error{BootError::None};
+        ImageError image_error{ImageError::None};
+        std::uint64_t entry_point{};
+        std::uint64_t boot_info_address{};
+
+        explicit operator bool() const
+        {
+            return error == BootError::None;
+        }
     };
 
     class Firmware
     {
     public:
-        explicit Firmware(FirmwareInfo info);
+        explicit Firmware(Platform &platform);
 
-        BootStatus initialise();
-        BootStatus discover_devices();
-        BootStatus boot();
-
-        const FirmwareInfo &info() const noexcept;
+        BootResult boot(
+            std::span<const std::uint8_t> image,
+            const char *boot_arguments = "");
 
     private:
-        FirmwareInfo info_;
+        Platform &platform_;
+
+        static bool range_inside(
+            std::uint64_t address,
+            std::uint64_t length,
+            const MemoryRegion &region);
+
+        static bool ranges_overlap(
+            std::uint64_t a,
+            std::uint64_t a_length,
+            std::uint64_t b,
+            std::uint64_t b_length);
+
+        static bool valid_memory_map(
+            const std::vector<MemoryRegion> &regions);
+
+        static bool copy_boot_arguments(
+            char *destination,
+            std::size_t capacity,
+            const char *source);
     };
 
-}
+    const char *boot_error_string(BootError error);
+
+} // namespace hbios
