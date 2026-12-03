@@ -29,18 +29,26 @@ def fail(message: str) -> None:
 
 def find_tool(name: str) -> str:
     result = shutil.which(name)
+
     if result is None:
         fail(f"Required tool not found: {name}")
+
     return result # type: ignore
 
 
 def run(command: list[str], description: str) -> None:
     print(f"[H-BIOS] {description}")
 
-    result = subprocess.run(command, check=False)
+    try:
+        result = subprocess.run(command, check=False)
+    except OSError as error:
+        fail(f"Could not execute command: {error}")
 
     if result.returncode != 0:
-        fail(f"{description} failed with exit code {result.returncode}")
+        fail(
+            f"{description} failed "
+            f"with exit code {result.returncode}"
+        )
 
 
 def main() -> int:
@@ -48,32 +56,65 @@ def main() -> int:
         description="Native HA64 H-BIOS firmware builder"
     )
 
-    parser.add_argument("--assembler", default="ha64-as")
-    parser.add_argument("--linker", default="ha64-ld")
-    parser.add_argument("--objcopy", default="ha64-objcopy")
-    parser.add_argument("--output", type=Path, default=ROOT / "build")
+    parser.add_argument(
+        "--assembler",
+        default="ha64-as",
+        help="HA64 assembler executable"
+    )
+
+    parser.add_argument(
+        "--linker",
+        default="ha64-ld",
+        help="HA64 linker executable"
+    )
+
+    parser.add_argument(
+        "--objcopy",
+        default="ha64-objcopy",
+        help="HA64 object/image conversion executable"
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "build",
+        help="Output directory"
+    )
 
     args = parser.parse_args()
 
+    # Resolve toolchain executables.
     assembler = find_tool(args.assembler)
     linker = find_tool(args.linker)
     objcopy = find_tool(args.objcopy)
 
+    # Resolve project paths.
     firmware_dir = ROOT / "firmware"
     linker_script = ROOT / "linker" / "hbios.ld"
+
+    if not firmware_dir.is_dir():
+        fail("Missing firmware directory")
 
     if not linker_script.is_file():
         fail("Missing linker script: linker/hbios.ld")
 
-    for source in SOURCES:
-        if not (firmware_dir / source).is_file():
-            fail(f"Missing firmware source: {source}")
+    # Validate all source files before starting compilation.
+    for source_name in SOURCES:
+        source = firmware_dir / source_name
 
-    object_dir = args.output / "objects"
+        if not source.is_file():
+            fail(f"Missing firmware source: {source_name}")
+
+    # Prepare output directories.
+    output_dir = args.output.resolve()
+    object_dir = output_dir / "objects"
+
+    output_dir.mkdir(parents=True, exist_ok=True)
     object_dir.mkdir(parents=True, exist_ok=True)
 
     objects = []
 
+    # Assembly stage.
     for source_name in SOURCES:
         source = firmware_dir / source_name
         output = object_dir / f"{source.stem}.o"
@@ -90,14 +131,14 @@ def main() -> int:
         )
 
         if not output.is_file():
-            fail(f"Assembler did not produce {output}")
+            fail(
+                f"Assembler did not produce object file: {output}"
+            )
 
         objects.append(output)
 
-    elf_output = args.output / "hbios.elf"
-    binary_output = args.output / "hbios.bin"
-
-    args.output.mkdir(parents=True, exist_ok=True)
+    # Linking stage.
+    hae_output = output_dir / "hbios.hae"
 
     run(
         [
@@ -105,33 +146,44 @@ def main() -> int:
             "-T",
             str(linker_script),
             "-o",
-            str(elf_output),
+            str(hae_output),
             *map(str, objects),
         ],
-        "Linking firmware",
+        "Linking H-BIOS",
     )
 
-    if not elf_output.is_file():
-        fail("Linker did not produce the ELF image")
+    if not hae_output.is_file():
+        fail("Linker did not produce hbios.hae")
+
+    # Binary conversion stage.
+    binary_output = output_dir / "hbios.bin"
 
     run(
         [
             objcopy,
             "-O",
             "binary",
-            str(elf_output),
+            str(hae_output),
             str(binary_output),
         ],
         "Generating FLASH binary",
     )
 
     if not binary_output.is_file():
-        fail("Binary conversion did not produce hbios.bin")
+        fail("Object conversion did not produce hbios.bin")
 
+    if binary_output.stat().st_size == 0:
+        fail("Generated FLASH binary is empty")
+
+    # Build summary.
     print()
     print("[H-BIOS] Build completed")
-    print(f"[H-BIOS] ELF:   {elf_output}")
+    print(f"[H-BIOS] HAE:   {hae_output}")
     print(f"[H-BIOS] FLASH: {binary_output}")
+    print(
+        f"[H-BIOS] Size:  "
+        f"{binary_output.stat().st_size:,} bytes"
+    )
 
     return 0
 
