@@ -8,6 +8,7 @@
 
 .global _start
 .global hb_start
+.global __hb_stack_top
 
 _start:
     ; Interrupts must remain disabled until the interrupt
@@ -20,7 +21,7 @@ _start:
     ;
     ; The linker supplies the initial stack address.
 
-    LD64 X2, [X0 + __hb_stack_top]
+    LD64 X2, __hb_stack_top(X0)
 
     ; Clear global pointer.
     ADDI X4, X0, 0
@@ -35,7 +36,7 @@ _start:
 
 hb_start_halt:
     WFI
-    JMP hb_start_halt
+    JAL X0, hb_start_halt
 
 
 hb_start:
@@ -65,7 +66,7 @@ hb_start:
     ; hb_boot transfers control to the kernel.
     ; Reaching this instruction means transfer failed.
     ADDI X10, X0, HB_ERR_TRANSFER
-    JMP hb_panic
+    JAL X0, hb_panic
 
 hb_start_platform_error:
     ADDI X10, X0, HB_ERR_PLATFORM

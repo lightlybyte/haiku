@@ -9,6 +9,7 @@
 .global hb_boot_load_kernel
 .global hb_boot_prepare_info
 .global hb_boot_transfer
+.global __hb_boot_info
 
 ; Boot image source is supplied by the platform's boot device.
 ; The platform must populate hb_boot_image_address and

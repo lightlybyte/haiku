@@ -16,13 +16,13 @@ hb_panic:
     CALL hb_interrupt_disable
 
     ; Print a diagnostic if the console is available.
-    LD64 X10, [X0 + hb_panic_message]
+    LD64 X10, hb_panic_message(X0)
     CALL hb_console_puts
 
     ADDI X10, X18, 0
     CALL hb_console_hex
 
-    LD64 X10, [X0 + hb_newline]
+    LD64 X10, hb_newline(X0)
     CALL hb_console_puts
 
 hb_panic_halt:

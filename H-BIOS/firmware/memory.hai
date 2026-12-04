@@ -91,12 +91,12 @@ hb_memory_zero:
 hb_memory_zero_loop:
     BEQ X13, X0, hb_memory_zero_done
 
-    ST8 X0, [X12 + 0]
+    ST8 X0, 0(X12)
 
     ADDI X12, X12, 1
     ADDI X13, X13, -1
 
-    JMP hb_memory_zero_loop
+    JAL X0, hb_memory_zero_loop
 
 hb_memory_zero_done:
     ADDI X10, X0, HB_OK
