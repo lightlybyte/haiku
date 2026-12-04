@@ -13,22 +13,33 @@ hb_panic:
     ADDI X18, X10, 0
 
     ; Disable interrupts before entering the fatal loop.
-    CALL hb_interrupt_disable
+    JAL X1, hb_interrupt_disable
 
     ; Print a diagnostic if the console is available.
-    LD64 X10, hb_panic_message(X0)
+    ; Build panic message address via register operations
+    ; since symbolic data-section references are not supported
+    ; in memory operand syntax.
+    ADDI X10, X0, hb_panic_message & 0xFFFF
+    SLLI X10, X10, 48
+    ADDI X10, X10, hb_panic_message >> 48
+    SLLI X10, X10, 16
+    ADDI X10, X10, (hb_panic_message >> 16) & 0xFFFF
     CALL hb_console_puts
 
     ADDI X10, X18, 0
-    CALL hb_console_hex
+    JAL X1, hb_console_hex
 
-    LD64 X10, hb_newline(X0)
-    CALL hb_console_puts
+    ; Build newline message address similarly
+    ADDI X10, X0, hb_newline & 0xFFFF
+    SLLI X10, X10, 48
+    ADDI X10, X10, hb_newline >> 48
+    SLLI X10, X10, 16
+    ADDI X10, X10, (hb_newline >> 16) & 0xFFFF
+    JAL X1, hb_console_puts
 
 hb_panic_halt:
     WFI
-    JMP hb_panic_halt
-
+    JAL X0, hb_panic_halt
 
 .section .rodata
 .align 4

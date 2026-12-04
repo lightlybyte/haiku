@@ -1,8 +1,3 @@
-
-; ============================================================
-; H-BIOS kernel loader and handoff
-; ============================================================
-
 .section .text
 
 .global hb_boot
@@ -17,155 +12,168 @@
 
 hb_boot:
     ; Load source image pointer.
-    LD64 X10, [X0 + hb_boot_image_address]
+    ADDI X10, X0, hb_boot_image_address & 0xFFFF
+    SLLI X10, X10, 48
+    ADDI X10, X10, hb_boot_image_address >> 48
+    SLLI X10, X10, 16
+    ADDI X10, X10, (hb_boot_image_address >> 16) & 0xFFFF
+    LD64 X10, 0(X10)
     BEQ X10, X0, hb_boot_no_image
 
     ADDI X18, X10, 0
 
     ; Validate image header and CRC.
-    CALL hb_image_validate
+    JAL X1, hb_image_validate
     BNE X10, X0, hb_boot_image_error
 
     ; Load kernel payload into physical RAM.
-    CALL hb_boot_load_kernel
+    JAL X1, hb_boot_load_kernel
     BNE X10, X0, hb_boot_memory_error
 
     ; Construct boot information.
-    CALL hb_boot_prepare_info
+    JAL X1, hb_boot_prepare_info
     BNE X10, X0, hb_boot_info_error
 
     ; Transfer control to kernel.
-    CALL hb_boot_transfer
+    JAL X1, hb_boot_transfer
 
     ADDI X10, X0, HB_ERR_TRANSFER
-    RET
+    JALR X0, 0(X1)
 
 hb_boot_no_image:
     ADDI X10, X0, HB_ERR_IMAGE
-    RET
+    JALR X0, 0(X1)
 
 hb_boot_image_error:
     ADDI X10, X0, HB_ERR_IMAGE
-    RET
+    JALR X0, 0(X1)
 
 hb_boot_memory_error:
     ADDI X10, X0, HB_ERR_MEMORY
-    RET
+    JALR X0, 0(X1)
 
 hb_boot_info_error:
     ADDI X10, X0, HB_ERR_BOOTINFO
-    RET
+    JALR X0, 0(X1)
 
 
 ; Load kernel payload.
-;
-; Source:
-;   X18 = boot image address
-;
-; Destination:
-;   header.load_address
-;
-; Copies file_size bytes and zeroes the remainder of memory_size.
 
 hb_boot_load_kernel:
-    LD64 X10, [X18 + HB_IMG_LOAD_ADDRESS]
-    LD64 X11, [X18 + HB_IMG_MEMORY_SIZE]
+    LD64 X10, HB_IMG_LOAD_ADDRESS(X18)
+    LD64 X11, HB_IMG_MEMORY_SIZE(X18)
 
-    CALL hb_memory_validate_range
+    JAL X1, hb_memory_validate_range
     BNE X10, X0, hb_boot_load_failed
 
-    LD64 X19, [X18 + HB_IMG_LOAD_ADDRESS]
-    LD64 X20, [X18 + HB_IMG_FILE_SIZE]
+    LD64 X19, HB_IMG_LOAD_ADDRESS(X18)
+    LD64 X20, HB_IMG_FILE_SIZE(X18)
 
     ADDI X21, X18, HB_IMG_HEADER_BYTES
 
 hb_boot_copy_loop:
     BEQ X20, X0, hb_boot_copy_done
 
-    LD8 X22, [X21 + 0]
-    ST8 X22, [X19 + 0]
+    LD8 X22, 0(X21)
+    ST8 X22, 0(X19)
 
     ADDI X21, X21, 1
     ADDI X19, X19, 1
     ADDI X20, X20, -1
 
-    JMP hb_boot_copy_loop
+    JAL X0, hb_boot_copy_loop
 
 hb_boot_copy_done:
     ; Zero the remaining allocation.
-    LD64 X10, [X18 + HB_IMG_LOAD_ADDRESS]
-    LD64 X11, [X18 + HB_IMG_FILE_SIZE]
+    LD64 X10, HB_IMG_LOAD_ADDRESS(X18)
+    LD64 X11, HB_IMG_FILE_SIZE(X18)
     ADD X10, X10, X11
 
-    LD64 X12, [X18 + HB_IMG_MEMORY_SIZE]
+    LD64 X12, HB_IMG_MEMORY_SIZE(X18)
     SUB X11, X12, X11
 
-    CALL hb_memory_zero
+    JAL X1, hb_memory_zero
 
     RET
 
 hb_boot_load_failed:
-    RET
+    JALR X0, 0(X1)
 
 
 ; Construct the initial boot-information block.
+
 hb_boot_prepare_info:
-    LD64 X19, [X0 + __hb_boot_info]
+    ADDI X19, X0, __hb_boot_info & 0xFFFF
+    SLLI X19, X19, 48
+    ADDI X19, X19, __hb_boot_info >> 48
+    SLLI X19, X19, 16
+    ADDI X19, X19, (__hb_boot_info >> 16) & 0xFFFF
+    LD64 X19, 0(X19)
 
     ; Clear the complete structure.
     ADDI X10, X19, 0
     ADDI X11, X0, HB_BI_TOTAL_SIZE
-    CALL hb_memory_zero
+    JAL X1, hb_memory_zero
 
     ; Magic, version and size.
-    LD64 X10, [X0 + hb_boot_info_magic]
-    ST64 X10, [X19 + HB_BI_MAGIC]
+    ADDI X10, X0, hb_boot_info_magic & 0xFFFF
+    SLLI X10, X10, 48
+    ADDI X10, X10, hb_boot_info_magic >> 48
+    SLLI X10, X10, 16
+    ADDI X10, X10, (hb_boot_info_magic >> 16) & 0xFFFF
+    LD64 X10, 0(X10)
+    ST64 X10, HB_BI_MAGIC(X19)
 
     ADDI X10, X0, HB_BOOTINFO_VERSION
-    ST32 X10, [X19 + HB_BI_VERSION]
+    ST32 X10, HB_BI_VERSION(X19)
 
     ADDI X10, X0, HB_BI_TOTAL_SIZE
-    ST32 X10, [X19 + HB_BI_SIZE]
+    ST32 X10, HB_BI_SIZE(X19)
 
     ; Kernel entry.
-    LD64 X10, [X18 + HB_IMG_LOAD_ADDRESS]
-    LD64 X11, [X18 + HB_IMG_ENTRY_OFFSET]
+    LD64 X10, HB_IMG_LOAD_ADDRESS(X18)
+    LD64 X11, HB_IMG_ENTRY_OFFSET(X18)
     ADD X10, X10, X11
-    ST64 X10, [X19 + HB_BI_KERNEL_ENTRY]
+    ST64 X10, HB_BI_KERNEL_ENTRY(X19)
 
     ; Kernel load address and allocation size.
-    LD64 X10, [X18 + HB_IMG_LOAD_ADDRESS]
-    ST64 X10, [X19 + HB_BI_KERNEL_LOAD]
+    LD64 X10, HB_IMG_LOAD_ADDRESS(X18)
+    ST64 X10, HB_BI_KERNEL_LOAD(X19)
 
-    LD64 X10, [X18 + HB_IMG_MEMORY_SIZE]
-    ST64 X10, [X19 + HB_BI_KERNEL_SIZE]
+    LD64 X10, HB_IMG_MEMORY_SIZE(X18)
+    ST64 X10, HB_BI_KERNEL_SIZE(X19)
 
     ; Memory map and device map are populated by their
     ; respective platform-specific modules.
-    CALL hb_memory_write_map
+    JAL X1, hb_memory_write_map
     BNE X10, X0, hb_boot_info_failed
 
-    CALL hb_devices_write_map
+    JAL X1, hb_devices_write_map
     BNE X10, X0, hb_boot_info_failed
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_boot_info_failed:
     ADDI X10, X0, HB_ERR_BOOTINFO
-    RET
+    JALR X0, 0(X1)
 
+
+; Transfer control to kernel.
 
 hb_boot_transfer:
-    LD64 X19, [X0 + __hb_boot_info]
-    LD64 X10, [X19 + HB_BI_KERNEL_ENTRY]
+    ADDI X19, X0, __hb_boot_info & 0xFFFF
+    SLLI X19, X19, 48
+    ADDI X19, X19, __hb_boot_info >> 48
+    SLLI X19, X19, 16
+    ADDI X19, X19, (__hb_boot_info >> 16) & 0xFFFF
+    LD64 X19, 0(X19)
+    LD64 X10, HB_BI_KERNEL_ENTRY(X19)
 
     ; Kernel entry ABI:
     ;   X10 = physical boot information address
     ;   PC  = kernel entry point
-    ;
-    ; The final architecture specification must define the
-    ; exact register-level transfer mechanism.
+
     ADDI X11, X19, 0
 
-    JMP X10
+    JALR X0, 0(X10)

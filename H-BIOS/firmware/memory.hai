@@ -24,16 +24,16 @@ hb_platform_validate:
     BNE X12, X0, hb_memory_platform_invalid
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_memory_platform_invalid:
     ADDI X10, X0, HB_ERR_PLATFORM
-    RET
+    JALR X0, 0(X1)
 
 
 hb_memory_init:
     ; Validate configured RAM.
-    CALL hb_platform_validate
+    JAL X1, hb_platform_validate
     BNE X10, X0, hb_memory_init_failed
 
     ; Initialise one contiguous usable RAM region.
@@ -41,10 +41,10 @@ hb_memory_init:
     ; their platform-specific memory controller.
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_memory_init_failed:
-    RET
+    JALR X0, 0(X1)
 
 
 ; Input:
@@ -71,11 +71,11 @@ hb_memory_validate_range:
     BLTU X14, X12, hb_memory_range_invalid
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_memory_range_invalid:
     ADDI X10, X0, HB_ERR_MEMORY
-    RET
+    JALR X0, 0(X1)
 
 
 ; Input:
@@ -100,4 +100,4 @@ hb_memory_zero_loop:
 
 hb_memory_zero_done:
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)

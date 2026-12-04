@@ -21,124 +21,124 @@
 hb_image_validate:
     ADDI X18, X10, 0
 
-    CALL hb_image_check_magic
+    JAL X1, hb_image_check_magic
     BNE X10, X0, hb_image_invalid
 
     ; Version must equal 1.
-    LD16 X11, [X18 + HB_IMG_VERSION]
+    LD16 X11, HB_IMG_VERSION(X18)
     ADDI X12, X0, HB_IMAGE_VERSION
     BNE X11, X12, hb_image_invalid
 
     ; Header size must equal 56.
-    LD16 X11, [X18 + HB_IMG_HEADER_SIZE]
+    LD16 X11, HB_IMG_HEADER_SIZE(X18)
     ADDI X12, X0, HB_IMAGE_HEADER_SIZE
     BNE X11, X12, hb_image_invalid
 
     ; Flags must be zero.
-    LD32 X11, [X18 + HB_IMG_FLAGS]
+    LD32 X11, HB_IMG_FLAGS(X18)
     BNE X11, X0, hb_image_invalid
 
     ; Reserved field must be zero.
-    LD32 X11, [X18 + HB_IMG_RESERVED]
+    LD32 X11, HB_IMG_RESERVED(X18)
     BNE X11, X0, hb_image_invalid
 
     ; File size must be nonzero.
-    LD64 X11, [X18 + HB_IMG_FILE_SIZE]
+    LD64 X11, HB_IMG_FILE_SIZE(X18)
     BEQ X11, X0, hb_image_invalid
 
     ; Memory size must be >= file size.
-    LD64 X12, [X18 + HB_IMG_MEMORY_SIZE]
+    LD64 X12, HB_IMG_MEMORY_SIZE(X18)
     BLTU X12, X11, hb_image_invalid
 
     ; Entry offset must be inside file-backed payload.
-    LD64 X13, [X18 + HB_IMG_ENTRY_OFFSET]
+    LD64 X13, HB_IMG_ENTRY_OFFSET(X18)
     BLTU X13, X11, hb_image_entry_valid
 
-    JMP hb_image_invalid
+    JAL X0, hb_image_invalid
 
 hb_image_entry_valid:
     ; Load address must be 4-byte aligned.
-    LD64 X13, [X18 + HB_IMG_LOAD_ADDRESS]
+    LD64 X13, HB_IMG_LOAD_ADDRESS(X18)
     ANDI X14, X13, 3
     BNE X14, X0, hb_image_invalid
 
     ; Entry offset must be 4-byte aligned.
-    LD64 X13, [X18 + HB_IMG_ENTRY_OFFSET]
+    LD64 X13, HB_IMG_ENTRY_OFFSET(X18)
     ANDI X14, X13, 3
     BNE X14, X0, hb_image_invalid
 
     ; Check load_address + memory_size overflow.
-    LD64 X13, [X18 + HB_IMG_LOAD_ADDRESS]
-    LD64 X14, [X18 + HB_IMG_MEMORY_SIZE]
+    LD64 X13, HB_IMG_LOAD_ADDRESS(X18)
+    LD64 X14, HB_IMG_MEMORY_SIZE(X18)
     ADD X15, X13, X14
     BLTU X15, X13, hb_image_invalid
 
-    CALL hb_image_check_crc
+    JAL X1, hb_image_check_crc
     BNE X10, X0, hb_image_invalid
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_image_invalid:
     ADDI X10, X0, HB_ERR_IMAGE
-    RET
+    JALR X0, 0(X1)
 
 
 hb_image_check_magic:
-    LD8 X11, [X18 + 0]
+    LD8 X11, 0(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_0
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 1]
+    LD8 X11, 1(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_1
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 2]
+    LD8 X11, 2(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_2
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 3]
+    LD8 X11, 3(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_3
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 4]
+    LD8 X11, 4(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_4
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 5]
+    LD8 X11, 5(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_5
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 6]
+    LD8 X11, 6(X18)
     ADDI X12, X0, HB_IMAGE_MAGIC_6
     BNE X11, X12, hb_image_magic_bad
 
-    LD8 X11, [X18 + 7]
+    LD8 X11, 7(X18)
     BEQ X11, X0, hb_image_magic_good
 
 hb_image_magic_bad:
     ADDI X10, X0, HB_ERR_IMAGE
-    RET
+    JALR X0, 0(X1)
 
 hb_image_magic_good:
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 
 hb_image_check_crc:
     ; Payload starts immediately after the 56-byte header.
     ADDI X10, X18, HB_IMG_HEADER_BYTES
 
-    LD64 X11, [X18 + HB_IMG_FILE_SIZE]
+    LD64 X11, HB_IMG_FILE_SIZE(X18)
 
-    CALL hb_crc32
+    JAL X1, hb_crc32
 
-    LD32 X12, [X18 + HB_IMG_CRC32]
+    LD32 X12, HB_IMG_CRC32(X18)
     BNE X10, X12, hb_image_crc_bad
 
     ADDI X10, X0, HB_OK
-    RET
+    JALR X0, 0(X1)
 
 hb_image_crc_bad:
     ADDI X10, X0, HB_ERR_CRC
-    RET
+    JALR X0, 0(X1)

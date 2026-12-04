@@ -7,7 +7,14 @@
 ;   X11 = byte length
 
 hb_crc32:
-    ADDI X12, X0, -1
+    ; Initial CRC state = 0xFFFFFFFF
+    ADDI X12, X0, 0xFF
+    SLLI X12, X12, 8
+    ADDI X12, X12, 0xFF
+    SLLI X12, X12, 8
+    ADDI X12, X12, 0xFF
+    SLLI X12, X12, 8
+    ADDI X12, X12, 0xFF
 
 hb_crc32_byte_loop:
     BEQ X11, X0, hb_crc32_finish
@@ -24,9 +31,15 @@ hb_crc32_bit_loop:
 
     BEQ X15, X0, hb_crc32_no_poly
 
-    ; Polynomial is loaded from a literal pool because it does
-    ; not fit in a signed 12-bit immediate.
-    LD32 X17, hb_crc32_polynomial(X0)
+    ; XOR with polynomial 0xEDB88320
+    ; Build polynomial byte-by-byte (MSB first):
+    ADDI X17, X0, 0xED        ; 237
+    SLLI X17, X17, 8          ; 0xED00
+    ADDI X17, X17, 0xB8       ; 0xEDB8
+    SLLI X17, X17, 8          ; 0xEDB800
+    ADDI X17, X17, 0x83       ; 0xEDB883
+    SLLI X17, X17, 8          ; 0xEDB88300
+    ADDI X17, X17, 0x20       ; 0xEDB88320
     XOR X12, X12, X17
 
 hb_crc32_no_poly:
@@ -40,17 +53,12 @@ hb_crc32_no_poly:
 
 hb_crc32_finish:
     ADDI X10, X12, 0
-    ; XORI cannot use 0xFFFF immediate (exceeds unsigned 15-bit).
-    ; Use XOR R-type with constant loaded from .rodata.
-    LD32 X11, hb_crc32_final_xor(X0)
-    XOR X10, X10, X11
-    RET
+    ; Final XOR with 0xFFFFFFFF = bitwise NOT
+    NOT X10, X10
+    JALR X0, 0(X1)
 
 .section .rodata
 .align 4
 
 hb_crc32_polynomial:
     .word 0xEDB88320
-
-hb_crc32_final_xor:
-    .word 0xFFFFFFFF
