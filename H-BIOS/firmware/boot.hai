@@ -1,5 +1,11 @@
 .section .text
 
+.equ HB_OK, 0
+.equ HB_ERR_IMAGE, 4
+.equ HB_ERR_MEMORY, 3
+.equ HB_ERR_BOOTINFO, 8
+.equ HB_ERR_TRANSFER, 9
+
 .global hb_boot
 .global hb_boot_load_kernel
 .global hb_boot_prepare_info

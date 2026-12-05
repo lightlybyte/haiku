@@ -5,6 +5,16 @@
 
 .section .text
 
+.equ HB_IMG_HEADER_BYTES, 56  ; Architectural constant (56-byte header)
+.equ HB_IMG_MAGIC_0, 0    ; Platform will override
+.equ HB_IMG_MAGIC_1, 0    ; Platform will override
+.equ HB_IMG_MAGIC_2, 0    ; Platform will override
+.equ HB_IMG_MAGIC_3, 0    ; Platform will override
+.equ HB_IMG_MAGIC_4, 0    ; Platform will override
+.equ HB_IMG_MAGIC_5, 0    ; Platform will override
+.equ HB_IMG_MAGIC_6, 0    ; Platform will override
+.equ HB_IMG_HEADER_BYTES, 56  ; Architectural constant (56-byte header)
+
 .global hb_image_validate
 .global hb_image_check_magic
 .global hb_image_check_crc

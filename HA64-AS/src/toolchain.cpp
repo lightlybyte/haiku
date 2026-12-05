@@ -20,6 +20,14 @@ using u32 = std::uint32_t;
 using u64 = std::uint64_t;
 using i64 = std::int64_t;
 
+// Constants defined with .equ directive.
+// Maps constant name to its resolved i64 value.
+static std::map<std::string, i64> equ_constants;
+
+// Track which constants are absolute (resolvable at assembly time)
+// vs external (require linker resolution).
+static std::set<std::string> equ_absolute;
+
 static std::string lower(std::string s)
 {
     for (char &c : s)
@@ -348,6 +356,57 @@ static std::pair<i64, std::string> parse_memory_operand(
     return {integer(offset), base};
 }
 
+static i64 evaluate_expression(const std::string &expr,
+    const std::map<std::string, std::pair<std::string, u64>> &symbols,
+    const std::string &current_section)
+{
+    // First, try to resolve as a bare .equ constant name
+    auto eq = equ_constants.find(expr);
+    if (eq != equ_constants.end())
+    {
+        if (equ_absolute.count(expr))
+            return eq->second;
+        // Absolute constant - may need relocation if used in immediate
+        return eq->second;
+    }
+
+    // Try integer parsing
+    try
+    {
+        return integer(expr);
+    }
+    catch (...)
+    {
+        // Not a bare integer - may be a symbol or complex expression
+    }
+
+    // Try to find as a symbol in the current section
+    auto sym_it = symbols.find(expr);
+    if (sym_it != symbols.end() && sym_it->second.first == current_section)
+    {
+        return static_cast<i64>(sym_it->second.second);
+    }
+
+    // Try as a global symbol (cross-section)
+    for (const auto &sym : symbols)
+    {
+        if (sym.first == expr)
+        {
+            return static_cast<i64>(sym.second.second);
+        }
+    }
+
+    // Try as a .equ constant (may be external)
+    auto eq2 = equ_constants.find(expr);
+    if (eq2 != equ_constants.end())
+    {
+        return eq2->second;
+    }
+
+    // If we get here, the expression is unresolved
+    throw std::runtime_error("unresolved expression: " + expr);
+}
+
 static void assemble(const fs::path &input, const fs::path &output)
 {
     const auto lines = read_lines(input);
@@ -436,6 +495,18 @@ static void assemble(const fs::path &input, const fs::path &output)
                 section_sizes[current] += operand.size() - 2 +
                                           (directive == ".asciz" ? 1 : 0);
             }
+            else if (directive == ".equ")
+            {
+                const auto parts = split(operand);
+                if (parts.size() != 2)
+                    throw std::runtime_error("line " + std::to_string(i + 1) +
+                                             ": .equ expects NAME, VALUE");
+                if (equ_constants.count(parts[0]))
+                    throw std::runtime_error("line " + std::to_string(i + 1) +
+                                             ": duplicate constant " + parts[0]);
+                equ_constants[parts[0]] = integer(parts[1]);
+                equ_absolute.insert(parts[0]);
+            }
             else
             {
                 throw std::runtime_error("line " + std::to_string(i + 1) +
@@ -506,6 +577,8 @@ static void assemble(const fs::path &input, const fs::path &output)
             }
 
             if (directive == ".global" || directive == ".globl")
+                continue;
+            if (directive == ".equ")
                 continue;
 
             auto &bytes = get_section(object, current).bytes;
@@ -657,7 +730,8 @@ static void assemble(const fs::path &input, const fs::path &output)
 
             try
             {
-                imm = integer(args[2]);
+                // First try to evaluate the expression, which resolves .equ constants
+                imm = evaluate_expression(args[2], symbols, sec);
             }
             catch (...)
             {

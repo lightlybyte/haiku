@@ -1,5 +1,12 @@
 .section .text.startup
 
+.equ HB_OK, 0
+.equ HB_ERR_PLATFORM, 2
+.equ HB_ERR_MEMORY, 3
+.equ HB_ERR_INTERRUPT, 7
+.equ HB_ERR_DEVICE, 6
+.equ HB_ERR_TRANSFER, 9
+
 .global _start
 .global hb_start
 .global __hb_stack_top

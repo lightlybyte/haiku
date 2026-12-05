@@ -5,6 +5,12 @@
 
 .section .text
 
+.equ HB_RAM_BASE, 0       ; PLATFORM: replace with actual RAM base address
+.equ HB_RAM_SIZE, 0       ; PLATFORM: replace with actual RAM size
+.equ HB_OK, 0             ; Firmware status constant
+.equ HB_ERR_PLATFORM, 0  ; Platform will override
+.equ HB_ERR_MEMORY, 0     ; Platform will override
+
 .global hb_platform_validate
 .global hb_memory_init
 .global hb_memory_validate_range
